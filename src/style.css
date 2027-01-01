@@ -33,6 +33,8 @@ nav button,.level button,.close,.actions button,footer button,.progress{
 }
 nav button:first-child svg{fill:#4caef1;stroke:#4caef1}
 nav button:nth-child(2){color:#2cbb96}
+nav .music{position:relative;color:#9562df}
+.music.muted:after{content:'';position:absolute;width:65%;height:3px;background:currentColor;box-shadow:0 0 0 2px white;border-radius:6px;transform:rotate(45deg)}
 nav button:last-child{color:#f89938}
 main{flex-direction:column;gap:clamp(20px,4.3svh,50px);padding:22px 0 28px}
 .level{gap:17px}
@@ -49,30 +51,33 @@ h2{font-size:clamp(24px,3.5svh,36px);-webkit-text-stroke:.012em;letter-spacing:.
 .boardGrid button,.cell{position:relative;min-width:0;min-height:0}
 .tile{width:100%;height:100%;display:block;overflow:visible;pointer-events:none;position:absolute;inset:0}
 .board image{opacity:.36}
-.edge{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.halo,.edge{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.halo,.loose .edge,.flying .edge{display:none}
 .placed image,.target image{opacity:1}
 .placed .edge{stroke-width:1.1}
 .complete .edge{stroke:none}
 .placed{z-index:1;cursor:default}
 .placed .tile{animation:fit .32s}
 @keyframes fit{50%{transform:scale(1.05)}}
-.target .edge{fill:#fff26344;stroke:#ffac16;stroke-width:3}
-.target{z-index:2}
-.target .tile{filter:drop-shadow(0 0 7px #ffc13a);animation:pulse .6s infinite alternate}
-@keyframes pulse{to{opacity:.55}}
+.target,.wiggle,.chosen{z-index:2}
+.target .halo,.wiggle .halo,.chosen .halo{display:block;stroke:#7136c2;stroke-width:11}
+.target .edge,.wiggle .edge,.chosen .edge{display:block;stroke:#fff345;stroke-width:5}
+.target .tile{filter:drop-shadow(0 0 5px #8042c488)}
+.target .edge,.wiggle .edge{animation:pulse .75s ease-in-out infinite alternate}
+@keyframes pulse{to{stroke:#fff;stroke-width:3.5}}
 .tray{background:#fff7dd;border:calc(var(--side)*.02) solid #fffefa;padding:calc(var(--side)*.037);box-shadow:inset 0 3px 7px #e2a64526,0 7px #e9ddbc,0 14px 20px #35796535}
 .tray:before{content:'';position:absolute;inset:2%;border:2.5px dashed #efcc8d;border-radius:calc(var(--side)*.04);pointer-events:none}
 .cell{display:grid;place-items:center}
 .cell button{position:absolute;inset:0;touch-action:none;cursor:grab}
 .loose{width:61%;height:61%;inset:19.5%}
 .loose,.flying{filter:drop-shadow(0 3px 0 #cb8c536b) drop-shadow(0 4px 3px #8454303b)}
-.chosen .tile,.wiggle .tile{filter:drop-shadow(0 0 3px #ef8500) drop-shadow(0 0 9px #ffbc13)}
+.chosen .tile,.wiggle .tile{filter:drop-shadow(0 3px 4px #7039a855)}
 .cell .chosen{transform:scale(1.11)}
 .hiddenPiece{opacity:.12}
 .drag{position:fixed;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:6}
 .check{font-size:calc(var(--side)*.055);color:#e9dcb8}
-.wiggle{animation:wiggle .52s ease-in-out 3}
-@keyframes wiggle{25%{transform:rotate(9deg) scale(1.1)}75%{transform:rotate(-9deg) scale(1.1)}}
+.wiggle{animation:wiggle .85s ease-in-out infinite}
+@keyframes wiggle{25%{transform:rotate(5deg) scale(1.08)}75%{transform:rotate(-5deg) scale(1.08)}}
 footer{gap:20px}
 .progress,footer button,.actions button{width:auto;padding:0 1.1em;gap:.55em;font-size:clamp(19px,2.7svh,26px);box-shadow:0 5px #cee4ad,0 8px 12px #2d782522}
 .progress{color:#365b75}
@@ -103,14 +108,14 @@ button:not(.boardGrid button):active{transform:translateY(2px)}
   .level h2{font-size:2.5vw}
 }
 @media(max-aspect-ratio:1/1){
-  :root{--side:min(87vw,37svh,510px);--btn:clamp(37px,5svh,56px)}
+  :root{--side:min(87vw,37svh,calc(44svh - 55px),510px);--btn:min(10.5vw,clamp(36px,5svh,56px))}
   header{position:static;margin:0 4vw}
   #app{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1.6svh;padding:1.6svh 0 2svh}
   main{gap:1.8svh;padding:0}
   .sky{width:160%;left:-28%;top:5%}
   .land{width:124%;left:-12%;height:32%}
-  h1{font-size:min(6.4vw,3.15svh)}
-  nav{gap:2.2vw}
+  h1{font-size:min(6vw,3.15svh)}
+  nav{gap:1.7vw}
   .play{flex-direction:column;gap:1.9svh}
   .level h2{font-size:clamp(18px,2.55svh,28px);padding:4px .8em 4px 4px}
   .level{gap:12px}
@@ -132,3 +137,12 @@ button:not(.boardGrid button):active{transform:translateY(2px)}
   .modal{padding:25px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.limit{display:grid;justify-items:center;gap:12px}
+.limit>.lucide{font-size:32px;color:#945ada}
+.limit label{font-size:clamp(17px,2.4svh,22px)}
+.limit input{font:24px system-ui;width:min(225px,70vw);padding:9px 0 9px .4em;border:3px solid #93cfee;border-radius:15px;color:#295274;letter-spacing:.4em;text-align:center}
+.limit input:focus{outline:3px solid #589dea;outline-offset:2px}
+.limit [role=alert]{color:#ba3452;min-height:1.4em}
+.limit button{font-size:20px;border-radius:32px;padding:11px 32px}
+@media(max-height:500px){.limit{gap:6px}.limit>.lucide{display:none}}

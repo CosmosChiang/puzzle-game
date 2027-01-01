@@ -11,6 +11,7 @@ defineProps({ idNumber: Number, level: Number, mode: String })
       :x="-100 * (idNumber % 3) - (level % 2) * 302 - 1"
       :y="-100 * Math.floor(idNumber / 3) - (Math.floor(level / 2) % 2) * 302 - 1"
       width="604" height="604" :clip-path="'url(#' + mode + idNumber + ')'" />
-    <path v-if="mode === 'board'" :d="paths[idNumber].path" class="edge" />
+    <path :d="paths[idNumber].path" class="halo" />
+    <path :d="paths[idNumber].path" class="edge" />
   </svg>
 </template>
