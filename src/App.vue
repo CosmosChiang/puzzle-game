@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { Music, LayoutGrid, Volume2, VolumeX, RotateCcw, ChevronLeft, ChevronRight, Puzzle, Lightbulb, X, Star, Check, ArrowRight } from '@lucide/vue'
-import { animals, mix, paths } from './puzzle'
+import { animals, animalSheet, completeMessage, mix, paths } from './puzzle'
 import PlayLimit from './PlayLimit.vue'
 import { createGameAudio } from './audio'
 import Tile from './Tile.vue'
@@ -24,6 +24,16 @@ const placed = computed(() => current.value.placed)
 const order = ref(mix())
 const board = ref()
 const dialog = ref('')
+const pageSize = 10
+const levelPage = ref(0)
+const pages = Array.from({length: Math.ceil(animals.length / pageSize)}, (_, page) => {
+  const start = page * pageSize
+  const end = Math.min(start + pageSize, animals.length)
+  return {
+    label: (start + 1) + '–' + end,
+    indices: Array.from({length: end - start}, (_, i) => start + i)
+  }
+})
 const selected = ref(null)
 const hint = ref(null)
 const drag = ref(null)
@@ -81,6 +91,7 @@ function showHint(manual = true) {
 function open(name) {
   if (locked.value && name !== 'limit') return
   if (name === 'levels' || name === 'reset' || (!name && dialog.value)) audio.play('tap')
+  if (name === 'levels') levelPage.value = Math.floor(level.value / pageSize)
   dialog.value = name
   drag.value = hover.value = null
   resetTimer()
@@ -239,10 +250,16 @@ onUnmounted(() => {
         <button class="close" aria-label="關閉" @click="open('')"><X/></button>
         <template v-if="dialog==='levels'">
           <h2>選擇關卡</h2>
+          <div class="ranges" role="group" aria-label="關卡範圍">
+            <button v-for="(page, index) in pages" :key="page.label"
+              :aria-pressed="levelPage === index" @click="levelPage = index; audio.play('tap')">
+              {{page.label}}
+            </button>
+          </div>
           <div class="levels">
-            <button v-for="(name,i) in animals" :key="name" :class="{active:i===level}" @click="go(i)">
-              <span class="thumb" :style="{backgroundImage:'url(./animals'+Math.floor(i/4)+'.png)',backgroundPosition:(i%2)*100+'% '+(Math.floor(i/2)%2)*100+'%'}"></span>
-              {{i+1}}. {{name}}<Star v-if="records[i].won"/>
+            <button v-for="i in pages[levelPage].indices" :key="i" :class="{active:i===level}" @click="go(i)">
+              <span class="thumb" :style="{backgroundImage:'url('+animalSheet(i)+')',backgroundPosition:(i%2)*100+'% '+(Math.floor(i/2)%2)*100+'%'}"></span>
+              {{i+1}}. {{animals[i]}}<Star v-if="records[i].won"/>
             </button>
           </div>
         </template>
@@ -252,7 +269,7 @@ onUnmounted(() => {
         </template>
         <template v-else>
           <div class="stars"><Star/><Star/><Star/></div>
-          <h2>{{ records.every(r=>r.won) ? '二十關都完成了！' : '好棒！拼好了！' }}</h2>
+          <h2>{{ records.every(r=>r.won) ? completeMessage : '好棒！拼好了！' }}</h2>
           <div class="actions"><button @click="go(level,true)"><RotateCcw/>再玩一次</button>
             <button class="gold" @click="go(level+1)">{{level===animals.length-1?'第一關':'下一關'}}<ArrowRight/></button></div>
         </template>

@@ -3,7 +3,13 @@ import { Shape } from 'three'
 export const animals = [
   '小獅子', '小兔子', '小熊貓', '小象', '小狗', '小鴨', '小貓', '小熊', '小綿羊', '小企鵝',
   '小狐狸', '小青蛙', '長頸鹿', '小猴子', '小河馬', '小斑馬', '貓頭鷹', '小豬', '小烏龜', '小老虎',
+  '無尾熊', '小松鼠', '小浣熊', '小鹿', '小刺蝟', '樹懶', '河狸', '袋鼠', '水獺', '小海豹',
+  '海豚', '小鯨魚', '小丑魚', '小章魚', '螃蟹', '海馬', '小鯊魚', '魟魚', '海星', '水母',
+  '小雞', '小乳牛', '小馬', '小山羊', '鸚鵡', '孔雀', '蜜蜂', '蝴蝶', '瓢蟲', '蝸牛',
 ]
+
+export const completeMessage = '五十關都完成了！'
+export const animalSheet = level => './animals' + Math.floor(level / 4) + '.webp'
 
 // Each edge is traced clockwise. Adjacent pieces share the same curve in reverse.
 function piecePath(index) {

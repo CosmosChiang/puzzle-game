@@ -92,12 +92,15 @@ button:not(.boardGrid button):active{transform:translateY(2px)}
 .overlay{position:fixed;inset:0;background:#10385966;z-index:10;display:grid;place-items:center;backdrop-filter:blur(4px)}
 .modal{position:relative;text-align:center;background:#fffdf3;border:7px solid white;padding:48px 32px 36px;border-radius:32px;box-shadow:var(--shadow);max-width:94vw;max-height:94svh;overflow:auto;animation:fit .3s}
 .close{position:absolute;right:8px;top:8px;width:38px;height:38px;box-shadow:none}
-.actions,.levels{gap:16px;margin-top:28px}
+.actions{gap:16px;margin-top:28px}
 .actions button{font-weight:bold}
 .picker{padding:30px 32px 24px}
+.ranges{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px auto 0;max-width:520px}
+.ranges button{border-radius:24px;background:#e3f4ff;color:#22597d;min-height:40px;font-size:clamp(14px,2.6vw,18px);font-weight:bold}
+.ranges button[aria-pressed=true]{color:white;background:#147dc4;box-shadow:0 3px #0a5b99}
 .levels{display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px;gap:16px 20px}
 .levels button{flex-direction:column;gap:8px;font-weight:bold;position:relative;font-size:18px}
-.thumb{width:clamp(68px,min(13vw,calc(23svh - 69px)),125px);aspect-ratio:1;border-radius:20%;background-size:200% 200%;display:block}
+.thumb{width:clamp(68px,min(13vw,calc(40svh - 120px)),125px);aspect-ratio:1;border-radius:20%;background-size:200% 200%;display:block}
 .active .thumb{outline:5px solid #ffbb32}
 .levels svg,.stars svg{fill:#ffda39;color:#fda229}
 .levels svg{position:absolute;top:-6px;right:-5px}
@@ -123,9 +126,13 @@ button:not(.boardGrid button):active{transform:translateY(2px)}
   .tray:before{border-width:1.5px}
   footer{gap:3vw}
   .progress,footer button,.actions button{font-size:min(4.6vw,2.4svh);padding:0 .85em}
-  .levels{grid-template-columns:repeat(4,1fr);gap:14px min(2vw,15px)}
+  .levels{grid-template-columns:repeat(3,1fr);gap:13px min(3vw,20px)}
+  .levels button:last-child{grid-column:2}
+  .ranges{gap:4px;margin-top:14px}
+  .ranges button{min-height:40px;font-size:clamp(14px,3.75vw,18px)}
+  .picker{width:min(94vw,490px)}
   .modal.picker{padding:36px min(3vw,25px) 20px}
-  .thumb{width:clamp(54px,min(19vw,calc(18svh - 59px)),110px)}
+  .thumb{width:clamp(54px,min(23vw,calc(22svh - 75px)),112px)}
   .modal{padding:45px 14px 24px}
   .levels button{font-size:clamp(14px,3.8vw,18px);gap:5px;white-space:nowrap}
   .modal h2{font-size:23px}
@@ -140,7 +147,8 @@ button:not(.boardGrid button):active{transform:translateY(2px)}
   .modal{padding:25px}
 }
 @media(max-width:359px){
-  .levels{grid-template-columns:repeat(3,1fr)}
+  .ranges{gap:3px}
+  .modal.picker{padding-inline:7px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
