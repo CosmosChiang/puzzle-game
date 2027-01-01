@@ -4,14 +4,14 @@ const button = (page, name) => page.getByRole('button', { name, exact: true })
 const piece = (page, n) => button(page, '拼圖 ' + n)
 const slot = (page, n) => button(page, '位置 ' + n)
 
-test('all 90 pieces fit and ten wins are recorded', async ({page}) => {
-  test.skip(!process.env.PUZZLE_PIN, 'Set PUZZLE_PIN for the full ten-level test')
-  test.setTimeout(120000)
+test('all 180 pieces fit and twenty wins are recorded', async ({page}) => {
+  test.skip(!process.env.PUZZLE_PIN, 'Set PUZZLE_PIN for the full twenty-level test')
+  test.setTimeout(180000)
   const errors = []
   page.on('pageerror', e => errors.push(e))
   page.on('response', r => { if (!r.ok() && r.status() !== 304) errors.push([r.status(),r.url()]) })
   await page.goto('/')
-  for(let level = 1; level <= 10; level++) {
+  for(let level = 1; level <= 20; level++) {
     await expect(page.locator('.level')).toContainText('第 ' + level + ' 關')
     await expect(page.locator('.cell button')).toHaveCount(9)
     for (let i = 1; i <= 9; i++) {
@@ -24,7 +24,7 @@ test('all 90 pieces fit and ten wins are recorded', async ({page}) => {
     if (level % 2 === 1) {
       await dialog.getByText('下一關').click()
     } else {
-      await expect(dialog).toContainText(level === 10 ? '十關都完成了' : '這一輪完成兩關了')
+      await expect(dialog).toContainText(level === 20 ? '二十關都完成了' : '這一輪完成兩關了')
       if (level === 2) {
         await page.reload()
         await page.keyboard.press('Escape')
@@ -41,8 +41,9 @@ test('all 90 pieces fit and ten wins are recorded', async ({page}) => {
       await expect(dialog).toBeHidden()
     }
   }
+  await expect(page.locator('.level')).toContainText('第 1 關')
   await button(page,'選擇關卡').click()
-  await expect(page.locator('.levels .lucide-star')).toHaveCount(10)
+  await expect(page.locator('.levels .lucide-star')).toHaveCount(20)
   expect(errors).toEqual([])
 })
 
@@ -81,7 +82,10 @@ test('touch play and level choice', async ({ browser }) => {
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
   await page.goto('/')
   await button(page,'選擇關卡').tap()
-  await page.getByText('10. 小企鵝').tap()
+  await expect(page.getByText('20. 小老虎')).toBeInViewport()
+  await page.screenshot({path:test.info().outputPath('mobile-levels.png')})
+  await page.getByText('20. 小老虎').tap()
+  await expect(page.locator('.level')).toContainText('第 20 關')
   await piece(page, 1).tap()
   await slot(page, 1).tap()
   await expect(page.locator('.progress')).toContainText('1 / 9')
@@ -110,9 +114,9 @@ test('each level plays a different loop and sound controls are independent', asy
   await page.screenshot({path:test.info().outputPath('hint.png')})
   await expect(page.locator('.wiggle .halo')).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.effects)).toBeGreaterThan(0)
-  for (let level = 1; level <= 10; level++) {
+  for (let level = 1; level <= 20; level++) {
     await expect.poll(() => page.evaluate(() => new Set(window.loops).size)).toBe(level)
-    if (level !== 10) await button(page,'下一關').click()
+    if (level !== 20) await button(page,'下一關').click()
   }
   await button(page,'關閉音樂').click()
   await page.reload()
@@ -145,4 +149,56 @@ test('replaying the same puzzle counts and the limit applies in other tabs', asy
     await expect(tab.locator('header')).toHaveAttribute('inert','')
     await expect(tab.locator('main')).toHaveAttribute('inert','')
   }
+})
+
+test('old ten-level saves keep stars, unfinished pieces, settings and the round count', async ({page}) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('animal-puzzle-v1')) return
+    localStorage.setItem('animal-puzzle-v1', JSON.stringify({
+      level:9, sound:false, music:false,
+      records:Array.from({length:10}, (_,i) => i === 9
+        ? {placed:[2,5], won:false}
+        : {placed:[0,1,2,3,4,5,6,7,8], won:true})
+    }))
+    localStorage.setItem('animal-puzzle-round','1')
+  })
+  await page.goto('/')
+  await expect(page.locator('.placed')).toHaveCount(2)
+  await expect(button(page,'開啟音樂')).toBeVisible()
+  await expect(button(page,'開啟音效')).toBeVisible()
+  await button(page,'選擇關卡').click()
+  await expect(page.locator('.levels .lucide-star')).toHaveCount(9)
+  await expect(page.locator('.levels button')).toHaveCount(20)
+  await page.screenshot({path:test.info().outputPath('desktop-levels.png')})
+  await button(page,'關閉').click()
+  await button(page,'下一關').click()
+  await expect(page.locator('.level')).toContainText('小狐狸')
+  await expect(page.locator('.placed')).toHaveCount(0)
+  await piece(page,1).click()
+  await slot(page,1).click()
+  await page.reload()
+  await expect(page.locator('.placed')).toHaveCount(1)
+  await button(page,'上一關').click()
+  await expect(page.locator('.placed')).toHaveCount(2)
+  for (const n of [1,2,4,5,7,8,9]) {
+    await piece(page,n).click()
+    await slot(page,n).click()
+  }
+  await expect(page.getByRole('dialog')).toContainText('這一輪完成兩關了')
+})
+
+test('the level picker fits narrow phones and reaches the final puzzle', async ({page}) => {
+  await page.goto('/')
+  await button(page, '選擇關卡').click()
+  for (const width of [375, 360, 320]) {
+    await page.setViewportSize({width, height:640})
+    const overflow = await page.locator('.picker').evaluate(el => el.scrollWidth - el.clientWidth)
+    expect(overflow, 'width ' + width).toBeLessThanOrEqual(1)
+  }
+  await page.getByText('20. 小老虎').click()
+  await expect(page.locator('.level')).toContainText('小老虎')
+  await button(page, '下一關').click()
+  await expect(page.locator('.level')).toContainText('小獅子')
+  await button(page, '上一關').click()
+  await expect(page.locator('.level')).toContainText('小老虎')
 })

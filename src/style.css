@@ -94,9 +94,10 @@ button:not(.boardGrid button):active{transform:translateY(2px)}
 .close{position:absolute;right:8px;top:8px;width:38px;height:38px;box-shadow:none}
 .actions,.levels{gap:16px;margin-top:28px}
 .actions button{font-weight:bold}
-.levels{display:grid;grid-template-columns:repeat(5,1fr)}
+.picker{padding:30px 32px 24px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px;gap:16px 20px}
 .levels button{flex-direction:column;gap:8px;font-weight:bold;position:relative;font-size:18px}
-.thumb{width:min(13vw,125px);aspect-ratio:1;border-radius:20%;background-size:200% 200%;display:block}
+.thumb{width:clamp(68px,min(13vw,calc(23svh - 69px)),125px);aspect-ratio:1;border-radius:20%;background-size:200% 200%;display:block}
 .active .thumb{outline:5px solid #ffbb32}
 .levels svg,.stars svg{fill:#ffda39;color:#fda229}
 .levels svg{position:absolute;top:-6px;right:-5px}
@@ -122,10 +123,11 @@ button:not(.boardGrid button):active{transform:translateY(2px)}
   .tray:before{border-width:1.5px}
   footer{gap:3vw}
   .progress,footer button,.actions button{font-size:min(4.6vw,2.4svh);padding:0 .85em}
-  .levels{grid-template-columns:repeat(3,1fr);gap:14px}
-  .thumb{width:min(21vw,12svh)}
+  .levels{grid-template-columns:repeat(4,1fr);gap:14px min(2vw,15px)}
+  .modal.picker{padding:36px min(3vw,25px) 20px}
+  .thumb{width:clamp(54px,min(19vw,calc(18svh - 59px)),110px)}
   .modal{padding:45px 14px 24px}
-  .levels button{font-size:15px}
+  .levels button{font-size:clamp(14px,3.8vw,18px);gap:5px;white-space:nowrap}
   .modal h2{font-size:23px}
 }
 @media(max-height:610px) and (min-aspect-ratio:1/1){
@@ -133,8 +135,12 @@ button:not(.boardGrid button):active{transform:translateY(2px)}
   main{padding:8px 0 13px;gap:4.6svh}
   .level h2{font-size:4.3svh;padding:4px 14px 4px 4px}
   .progress,footer button,.actions button{font-size:4svh}
-  .thumb{width:19svh}
+  .thumb{width:clamp(56px,14svh,82px)}
+  .levels button{font-size:15px;gap:5px}
   .modal{padding:25px}
+}
+@media(max-width:359px){
+  .levels{grid-template-columns:repeat(3,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 

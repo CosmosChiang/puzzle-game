@@ -17,7 +17,8 @@ const audio = createGameAudio()
 const limitKey = 'animal-puzzle-round'
 const completed = ref(0)
 const locked = computed(() => completed.value >= 2)
-const records = ref(saved?.records ?? animals.map(() => ({ placed: [], won: false })))
+// Existing saves contain only the levels available when they were written.
+const records = ref(animals.map((_, i) => saved?.records?.[i] ?? { placed: [], won: false }))
 const current = computed(() => records.value[level.value])
 const placed = computed(() => current.value.placed)
 const order = ref(mix())
@@ -232,7 +233,7 @@ onUnmounted(() => {
     <Tile :id-number="drag.i" mode="flying" :level="level"/>
   </div>
   <div v-if="dialog" class="overlay" @click.self="open('')">
-    <section class="modal" role="dialog" aria-modal="true">
+    <section class="modal" :class="{picker:dialog==='levels'}" role="dialog" aria-modal="true">
       <PlayLimit v-if="locked" :all-won="records.every(r=>r.won)" @unlock="unlock" />
       <template v-else>
         <button class="close" aria-label="關閉" @click="open('')"><X/></button>
@@ -251,9 +252,9 @@ onUnmounted(() => {
         </template>
         <template v-else>
           <div class="stars"><Star/><Star/><Star/></div>
-          <h2>{{ records.every(r=>r.won) ? '十關都完成了！' : '好棒！拼好了！' }}</h2>
+          <h2>{{ records.every(r=>r.won) ? '二十關都完成了！' : '好棒！拼好了！' }}</h2>
           <div class="actions"><button @click="go(level,true)"><RotateCcw/>再玩一次</button>
-            <button class="gold" @click="go(level+1)">{{level===9?'第一關':'下一關'}}<ArrowRight/></button></div>
+            <button class="gold" @click="go(level+1)">{{level===animals.length-1?'第一關':'下一關'}}<ArrowRight/></button></div>
         </template>
       </template>
     </section>

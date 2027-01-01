@@ -35,7 +35,7 @@ async function verify() {
 <template>
   <form class="limit" autocomplete="off" @submit.prevent="verify">
     <LockKeyhole aria-hidden="true" />
-    <h2>{{ allWon ? '十關都完成了！' : '這一輪完成兩關了！' }}</h2>
+    <h2>{{ allWon ? '二十關都完成了！' : '這一輪完成兩關了！' }}</h2>
     <label for="passcode">請家長輸入密碼，再玩兩關</label>
     <input id="passcode" ref="field" type="password" inputmode="numeric" maxlength="6"
       autocomplete="off" aria-label="家長密碼" :value="digits" :aria-invalid="!!error"

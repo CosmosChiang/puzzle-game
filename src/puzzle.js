@@ -1,6 +1,9 @@
 import { Shape } from 'three'
 
-export const animals = ['小獅子', '小兔子', '小熊貓', '小象', '小狗', '小鴨', '小貓', '小熊', '小綿羊', '小企鵝']
+export const animals = [
+  '小獅子', '小兔子', '小熊貓', '小象', '小狗', '小鴨', '小貓', '小熊', '小綿羊', '小企鵝',
+  '小狐狸', '小青蛙', '長頸鹿', '小猴子', '小河馬', '小斑馬', '貓頭鷹', '小豬', '小烏龜', '小老虎',
+]
 
 // Each edge is traced clockwise. Adjacent pieces share the same curve in reverse.
 function piecePath(index) {
